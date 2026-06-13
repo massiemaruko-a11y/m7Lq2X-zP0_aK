@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐷猪猪的生日惊喜翻牌🎂</title>
+    <style>
+        /* 引入圆润可爱的中英文字体 */
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Nunito:wght@700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            /* 应用可爱的字体组合 */
+            font-family: 'Nunito', 'Ma Shan Zheng', cursive, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffd1dc 100%); /* 更轻柔的背景粉 */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+            position: relative;
+        }
+
+        /* 嫩粉色主题变量 */
+        :root {
+            --tender-pink: #ff8eaf; /* 主文字/强调嫩粉色 */
+            --soft-pink: #ffb6c1;   /* 边框/装饰嫩粉色 */
+            --light-pink: #ffeef2;  /* 背景浅粉色 */
+        }
+
+        /* 背景蝴蝶结和糖果氛围装饰 */
+        .bg-decor {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+            animation: float 6s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+        }
+
+        /* 页面容器 */
+        .page {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+            z-index: 10;
+        }
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- 第一页：加载页 --- */
+        #loading-screen h2 {
+            color: var(--tender-pink);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #fff;
+            letter-spacing: 2px;
+        }
+        .progress-bar-container {
+            width: 70%;
+            height: 14px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(255, 182, 193, 0.3);
+            border: 2px solid #fff;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--soft-pink), var(--tender-pink));
+            border-radius: 20px;
+            transition: width 2.5s linear;
+        }
+        .loading-text {
+            margin-top: 15px; 
+            color: var(--tender-pink); 
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- 第二页：抽卡页 --- */
+        #game-screen h1 {
+            color: var(--tender-pink);
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px #fff, 0 0 10px rgba(255, 255, 255, 0.8);
+            letter-spacing: 2px;
+            z-index: 10;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 90%;
+            max-width: 360px;
+            perspective: 1000px;
+            z-index: 10;
+        }
+
+        .card {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px; /* 更圆润的卡片 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,228,225,0.6));
+            border: 3px solid #fff;
+            box-shadow: 0 8px 25px rgba(255, 182, 193, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .card-front {
+            font-size: 2.8rem;
+            color: var(--tender-pink);
+            font-weight: 800;
+            font-family: 'Nunito', sans-serif; /* 数字用圆体英文 */
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: #fff;
+            flex-direction: column;
+            padding: 8px;
+            font-size: 1.1rem;
+            color: var(--tender-pink);
+            line-height: 1.5;
+            border: 3px solid var(--soft-pink);
+        }
+
+        .card-decor { position: absolute; font-size: 1rem; pointer-events: none; }
+        .decor-tl { top: 6px; left: 6px; }
+        .decor-br { bottom: 6px; right: 6px; }
+
+        .breathing { animation: breathe 2s infinite ease-in-out; }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 25px rgba(255, 182, 193, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255, 142, 175, 0.6); }
+        }
+
+        .shake-screen { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(3px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* --- 第三页：豪华兑换券 --- */
+        #end-screen {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffd1dc 100%);
+        }
+
+        .ticket {
+            width: 85%;
+            max-width: 350px;
+            background: #fff;
+            border-radius: 25px;
+            border: 4px dashed var(--soft-pink);
+            padding: 25px 20px;
+            box-shadow: 0 15px 35px rgba(255, 182, 193, 0.4);
+            text-align: center;
+            position: relative;
+            animation: popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 20;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .ticket h2 {
+            color: var(--tender-pink);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            border-bottom: 2px dotted var(--soft-pink);
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .ticket p {
+            font-size: 1.1rem;
+            color: #ff7597; /* 稍微深一点的嫩粉用于正文 */
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .ticket-stamp {
+            position: absolute;
+            bottom: -15px;
+            right: -10px;
+            font-size: 3.5rem;
+            transform: rotate(-15deg);
+            opacity: 0.9;
+        }
+
+        .final-blessing {
+            margin-top: 30px;
+            color: var(--tender-pink);
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 0px #fff;
+            z-index: 20;
+            letter-spacing: 2px;
+        }
+
+        /* --- 猫咪和提示气泡 --- */
+        #cat-mascot {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            width: 90px;
+            height: 90px;
+            z-index: 150;
+            cursor: pointer;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        .chat-bubble {
+            position: absolute;
+            bottom: 85px;
+            right: 0px;
+            background: #fff;
+            border: 3px solid var(--soft-pink);
+            padding: 10px 15px;
+            border-radius: 20px;
+            border-bottom-right-radius: 0;
+            font-size: 1rem;
+            color: var(--tender-pink);
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.3);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+        .chat-bubble.show { opacity: 1; transform: scale(1); }
+
+        /* 漫天特效 */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: fall 3s linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        .pop-heart {
+            position: absolute;
+            font-size: 3.5rem;
+            animation: floatHeart 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes floatHeart {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -150px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2019/2019-audio.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="bg-decor" style="top: 10%; left: 5%;">🎀</div>
+    <div class="bg-decor" style="top: 20%; right: 10%;">🍬</div>
+    <div class="bg-decor" style="bottom: 15%; left: 15%;">🍭</div>
+    <div class="bg-decor" style="bottom: 30%; right: 5%;">🎀</div>
+
+    <div class="page active" id="loading-screen">
+        <h2>Loading... 🎀</h2>
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        <p class="loading-text">🫶🏻 正在加载给猪猪的专属惊喜...</p>
+    </div>
+
+    <div class="page" id="game-screen">
+        <h1>🐷猪猪的生日惊喜翻牌🎂</h1>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="page" id="end-screen">
+        <div class="ticket">
+            <h2>🐖 猪猪生日专属兑换券 🎫</h2>
+            <p><strong>🎁 奖励内容：</strong><br><span style="color:var(--tender-pink); font-size:1.2rem;">带你去漂亮餐厅吃好吃的饭饭哟 🍽️🥩💐</span></p>
+            <p><strong>🪄 附加特权：</strong><br>获得丸丸无限期专属抱抱和亲亲！ </p>
+            <p style="margin-top:15px; border-top: 2px dashed var(--soft-pink); padding-top:10px;">
+                "丸丸想给你一个最最开心的生日～<br>最爱最爱你啦我的小猪 ✨"
+            </p>
+            <div class="ticket-stamp">🐷</div>
+        </div>
+        <div class="final-blessing">Happy Birthday!! 🎉</div>
+    </div>
+
+    <div id="cat-mascot" onclick="talkCat('快点翻牌嘛～🎀')">
+        <div class="chat-bubble" id="chat-bubble">猪猪快点我呀～🎁</div>
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="40" fill="#fff" stroke="#ffb6c1" stroke-width="3"/>
+            <path d="M25,25 L20,0 L45,15 Z" fill="#fff" stroke="#ffb6c1" stroke-width="3"/>
+            <path d="M75,25 L80,0 L55,15 Z" fill="#fff" stroke="#ffb6c1" stroke-width="3"/>
+            <circle cx="35" cy="45" r="4" fill="#333"/>
+            <circle cx="65" cy="45" r="4" fill="#333"/>
+            <path d="M45,55 Q50,60 55,55" fill="none" stroke="#333" stroke-width="2"/>
+            <circle cx="30" cy="50" r="4" fill="#ffb6c1" opacity="0.6"/>
+            <circle cx="70" cy="50" r="4" fill="#ffb6c1" opacity="0.6"/>
+            <path d="M48,65 Q50,75 60,70" fill="none" stroke="#ffb6c1" stroke-width="3"/>
+        </svg>
+    </div>
+
+    <script>
+        // 页面切换函数
+        function switchPage(fromId, toId) {
+            document.getElementById(fromId).classList.remove('active');
+            setTimeout(() => {
+                document.getElementById(toId).classList.add('active');
+            }, 1000); // 等待淡出后再淡入
+        }
+
+        // 模拟加载
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.width = '100%';
+                setTimeout(() => {
+                    switchPage('loading-screen', 'game-screen');
+                    initGame();
+                    setTimeout(() => talkCat("猪猪猜猜哪张是特别大奖呀～🎁"), 1500);
+                }, 2600);
+            }, 500);
+        };
+
+        // 游戏逻辑
+        let drawCount = 0;
+        let isAnimating = false;
+
+        function initGame() {
+            const grid = document.getElementById('grid');
+            const items = ['🎀', '🍬', '✨', '🍭', '🎀', '🍓', '✨', '🍬', '🎀'];
+            const targetBreathe = Math.floor(Math.random() * 9);
+
+            for (let i = 0; i < 9; i++) {
+                const card = document.createElement('div');
+                card.className = 'card' + (i === targetBreathe ? ' breathing' : '');
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-front">
+                            ${i + 1}
+                            <div class="card-decor decor-tl">${items[i]}</div>
+                            <div class="card-decor decor-br">${items[(i+1)%9]}</div>
+                        </div>
+                        <div class="card-face card-back"><div class="back-text"></div></div>
+                    </div>
+                `;
+                card.onclick = (e) => handleDraw(card, e);
+                grid.appendChild(card);
+            }
+        }
+
+        function talkCat(text) {
+            const bubble = document.getElementById('chat-bubble');
+            bubble.innerText = text;
+            bubble.classList.add('show');
+            setTimeout(() => bubble.classList.remove('show'), 3500);
+        }
+
+        function handleDraw(card, event) {
+            if (isAnimating || card.classList.contains('flipped')) return;
+            isAnimating = true;
+            drawCount++;
+
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('breathing'));
+            const backText = card.querySelector('.back-text');
+
+            if (drawCount === 1) {
+                // 第一次：参与奖
+                card.classList.add('flipped');
+                createPopHeart(event.clientX, event.clientY);
+                
+                setTimeout(() => {
+                    backText.innerHTML = "猪猪我好爱你❤️<br>送你个亲亲参与奖";
+                    talkCat("emmm是参与奖！丸丸偷偷给你开挂，再抽一次！🤫");
+                    isAnimating = false;
+                }, 800);
+
+            } else if (drawCount === 2) {
+                // 第二次：大奖
+                document.body.classList.add('shake-screen');
+                document.getElementById('bgm').play().catch(e => console.log("Audio play blocked"));
+                
+                setTimeout(() => {
+                    card.classList.add('flipped');
+                    startConfetti();
+                    
+                    setTimeout(() => {
+                        backText.innerHTML = "<span style='font-size:1rem'>恭喜抽中...</span><br><span style='font-size:1.3rem; color:var(--tender-pink); display:block; margin-top:5px;'>丸丸特别奖！！！💗</span>";
+                        
+                        setTimeout(() => {
+                            switchPage('game-screen', 'end-screen');
+                            talkCat("快拿着兑换券来找丸丸公主吧！🍽️💖");
+                        }, 3000);
+                    }, 500);
+                }, 500);
+            }
+        }
+
+        // 特效：单点爆心
+        function createPopHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '💗';
+            heart.className = 'pop-heart';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        }
+
+        // 特效：漫天糖果丝带
+        function startConfetti() {
+            const symbols = ['🎀', '🍬', '✨', '🍭', '🍓', '💖'];
+            for(let i=0; i<40; i++) {
+                let el = document.createElement('div');
+                el.className = 'particle';
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.top = '-50px';
+                el.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
